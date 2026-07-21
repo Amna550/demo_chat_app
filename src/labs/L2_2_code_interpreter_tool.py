@@ -17,7 +17,7 @@ def code_interpreter_tool():
         _:bool = load_dotenv()
         azure_openai_endpoint: str = os.getenv("AZURE_OPENAI_ENDPOINT", "")
         model_deployment: str = os.getenv("MODEL_DEPLOYMENT", "")
-        api_key: str = os.getenv("AZURE_OPENAI_API_KEY", "")
+        api_key: str = os.getenv("API_Key", "")
         if not model_deployment:
             raise ValueError("MODEL_DEPLOYMENT environment variable is not set")
 

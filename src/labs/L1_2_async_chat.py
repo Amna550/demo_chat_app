@@ -18,9 +18,18 @@ async def async_chat():
         _:bool = load_dotenv()
         azure_openai_endpoint: str = os.getenv("AZURE_OPENAI_ENDPOINT", "")
         model_deployment: str = os.getenv("MODEL_DEPLOYMENT", "")
-        api_key: str = os.getenv("AZURE_OPENAI_API_KEY", "")
+        api_key: str = os.getenv("API_Key", "")
+        # api_version: str = os.getenv("OPENAI_API_VERSION", "")
         if not model_deployment:
             raise ValueError("MODEL_DEPLOYMENT environment variable is not set")
+
+# 1. FIX: Ensure base_url targets the /openai/v1/ path
+        formatted_endpoint = azure_openai_endpoint.rstrip("/")
+        if not formatted_endpoint.endswith("/openai/v1"):
+            formatted_endpoint = f"{formatted_endpoint}/openai/v1/"
+
+
+
 
         # Initialize an async OpenAI client
         # credentials = DefaultAzureCredential()
@@ -28,8 +37,9 @@ async def async_chat():
         # credentials, "https://ai.azure.com/.default"
         # )
         async_client = AsyncOpenAI(
-            base_url=azure_openai_endpoint,
-            api_key=api_key
+            base_url=formatted_endpoint,
+            api_key=api_key,
+        #   api_version=api_version
         ) 
         
 
@@ -65,6 +75,7 @@ async def async_chat():
                                 - Include comments only where they improve understanding.
                                 - Mention assumptions and limitations.
                                 - Consider security, performance, and error handling.""",
+                                tools=[{"type":"web_search_preview"}],
                 input=input_text,
                 previous_response_id=last_response_id,
             )

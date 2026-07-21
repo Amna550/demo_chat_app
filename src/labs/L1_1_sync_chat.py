@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import AzureOpenAI
 
 # import namespaces
 
@@ -16,14 +16,13 @@ def sync_chat():
         azure_openai_endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
         model_deployment = os.getenv("MODEL_DEPLOYMENT")
         api_key = os.getenv("API_Key")
-
+        api_version = os.getenv("OPENAI_API_VERSION")       
         if not model_deployment:
             raise ValueError("MODEL_DEPLOYMENT environment variable is required")
 
         # Initialize the OpenAI client
         
-        client = OpenAI(base_url=azure_openai_endpoint, api_key=api_key)
-
+        client = AzureOpenAI(azure_endpoint=azure_openai_endpoint, api_key=api_key, api_version=api_version)
         # Loop until the user wants to quit
         while True:
             input_text = input('\nEnter a prompt (or type "quit" to exit): ')
@@ -35,28 +34,28 @@ def sync_chat():
             # ChatCompleteions API
             # ====================
             # Get a response
-            # completion = client.chat.completions.create(
-            #     model=model_deployment,
-            #     messages=[
-            #         {
-            #             "role": "user",
-            #             "content": input_text,
-            #         }
-            #     ],
-            # )
-            # print(f"\nResponse:\n{completion.choices[0].message.content}")
+            completion = client.chat.completions.create(
+                 model=model_deployment,
+                 messages=[
+                     {
+                         "role": "user",
+                         "content": input_text,
+                     }
+                 ],
+             )
+            print(f"\nResponse:\n{completion.choices[0].message.content}")
         
         #    Responses API
         # ===================
-            last_response_id = None  
-            response = client.responses.create(
-                model=model_deployment,
-                instructions="""You are a helpful assistant that hepls find information about the topic provided by the user. 
-                                Please provide a response in bullet points.""",
-                input=input_text,
-                previous_response_id=last_response_id,
-            )
-            print(f"\nResponse:\n{response.output_text}")
+        #    last_response_id = None  
+        #    response = client.responses.create(
+        #        model=model_deployment,
+        #        instructions="""You are a helpful assistant that hepls find information about the topic provided by the user. 
+        #                        Please provide a response in bullet points.""",
+        #        input=input_text,
+        #        previous_response_id=last_response_id,
+        #    )
+        #    print(f"\nResponse:\n{response.output_text}")
 
     except Exception as ex:
         print(ex)
